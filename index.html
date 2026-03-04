@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面談希望日程の選択</title>
+    <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00b900;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        input[type="datetime-local"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            background-color: #00b900;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-submit:disabled {
+            background-color: #ccc;
+        }
+        .note {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>面談希望日程（3つ）</h2>
+        <p style="font-size: 0.9rem; text-align: center; margin-bottom: 20px;">
+            ご希望の日時を3つ選択してください。
+        </p>
+
+        <div class="input-group">
+            <label>第1希望</label>
+            <input type="datetime-local" id="date1" required>
+        </div>
+        <div class="input-group">
+            <label>第2希望</label>
+            <input type="datetime-local" id="date2" required>
+        </div>
+        <div class="input-group">
+            <label>第3希望</label>
+            <input type="datetime-local" id="date3" required>
+        </div>
+
+        <button id="submitBtn" class="btn-submit">この日程で送信する</button>
+
+        <p class="note">
+            ※送信ボタンを押すと、公式LINEのトーク画面に日程が送信されます。
+        </p>
+    </div>
+
+    <script>
+        // LIFF IDをここに設定してください（後でユーザーに案内）
+        const LIFF_ID = '2009269187-3f4QwT4q'; 
+
+        async function initializeLiff() {
+            try {
+                await liff.init({ liffId: LIFF_ID });
+                if (!liff.isLoggedIn()) {
+                    liff.login();
+                }
+            } catch (error) {
+                console.error('LIFFの初期化に失敗しました', error);
+            }
+        }
+
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            const d1 = document.getElementById('date1').value;
+            const d2 = document.getElementById('date2').value;
+            const d3 = document.getElementById('date3').value;
+
+            if (!d1 || !d2 || !d3) {
+                alert('3つの日程すべてを選択してください。');
+                return;
+            }
+
+            const format = (dtStr) => {
+                const dt = new Date(dtStr);
+                return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`;
+            };
+
+            const message = `【面談希望日程】\n第1希望：${format(d1)}\n第2希望：${format(d2)}\n第3希望：${format(d3)}`;
+
+            try {
+                if (liff.isInClient()) {
+                    await liff.sendMessages([{
+                        type: 'text',
+                        text: message
+                    }]);
+                    liff.closeWindow();
+                } else {
+                    alert('LINEアプリ内で開いてください。\n\n送信内容:\n' + message);
+                }
+            } catch (error) {
+                console.error('メッセージ送信エラー:', error);
+                alert('エラーが発生しました。もう一度お試しください。');
+            }
+        });
+
+        initializeLiff();
+    </script>
+</body>
+</html>
